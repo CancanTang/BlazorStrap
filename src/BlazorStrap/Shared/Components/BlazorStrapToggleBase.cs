@@ -28,7 +28,7 @@ namespace BlazorStrap.Shared.Components
         [Parameter] public EventCallback<TValue> OnHide { get; set; }
 
         /// <summary>
-        /// Whether or not element is shown. Do not use this to show or hide the element, use the Show and Hide methods instead.
+        /// Whether or not element is shown.
         /// </summary>
         public abstract bool Shown { get; protected set; }
         public string SyncClass { get; set; } = string.Empty;
@@ -53,14 +53,6 @@ namespace BlazorStrap.Shared.Components
         {
             return Task.CompletedTask;
         }
-        /// <summary>
-        /// Hides the item.
-        /// </summary>
-        /// <returns>Completed task when hide is complete.</returns>
-        public virtual Task HideAsync(bool confirmationValue = false)
-        {
-            return Task.CompletedTask;
-        }
 
         /// <summary>
         /// Shows the item.
@@ -71,15 +63,6 @@ namespace BlazorStrap.Shared.Components
             return Task.CompletedTask;
         }
 
-        /// <summary>
-        /// Shows the item. Holds result until closed with confirmation.
-        /// </summary>
-        /// <param name="showshowAsConfirmation"></param>
-        /// <returns></returns>
-        public virtual Task ShowAsync(bool showshowAsConfirmation)
-        {
-            return Task.CompletedTask;
-        }
         /// <summary>
         /// Toggles item open or closed
         /// </summary>

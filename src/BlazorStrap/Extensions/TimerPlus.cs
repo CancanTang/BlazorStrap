@@ -6,13 +6,10 @@
 
         public TimerPlus() => Elapsed += this.ElapsedAction;
 
-        protected override void Dispose(bool disposing)
+        protected new void Dispose()
         {
-            if (disposing)
-            {
-                Elapsed -= ElapsedAction;
-            }
-            base.Dispose(disposing);
+            Elapsed -= this.ElapsedAction;
+            base.Dispose();
         }
 
         public double TimeLeft => (m_dueTime - DateTime.Now).TotalMilliseconds.RemoveNegative();

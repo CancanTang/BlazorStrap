@@ -96,9 +96,9 @@ namespace BlazorStrap.Shared.Components.Common
                 Callback.Remove(Callback.First());
             }
             if (Children[_active].OnShown.HasDelegate)
-                await Children[_active].OnShown.InvokeAsync(Children[_active]);
+                _ = Task.Run(() => { _ = Children[_active].OnHidden.InvokeAsync(Children[_active]); });
             if (Children[_last].OnHidden.HasDelegate)
-                await Children[_last].OnHidden.InvokeAsync(Children[_last]); 
+                _ = Task.Run(() => { _ = Children[_last].OnHidden.InvokeAsync(Children[_last]); });
         }
 
         internal async Task GotoChildSlide(BSCarouselItemBase item)
@@ -132,33 +132,25 @@ namespace BlazorStrap.Shared.Components.Common
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0045:Convert to conditional expression", Justification = "<Pending>")]
         public async Task BackAsync()
         {
-            try
-            {
-                if (ClickLocked) return;
-                ClickLocked = true;
+            if (ClickLocked) return;
+            ClickLocked = true;
 
-                var last = _active;
-                _active--;
+            var last = _active;
+            _active--;
 
-                if (_active < 0)
-                    _active = Children.Count - 1;
-                if (last == 0)
-                    _last = last;
+            if (_active < 0)
+                _active = Children.Count - 1;
+            if (last == 0)
+                _last = last;
 
-                else
-                    _last = _active + 1;
-                await Children[_last].InternalHide();
-                await Children[_active].InternalShow();
-                await DoAnimations(true);
+            else
+                _last = _active + 1;
+            await Children[_last].InternalHide();
+            await Children[_active].InternalShow();
+            await DoAnimations(true);
 
-                await InvokeAsync(() => { IndicatorsRef?.Refresh(Children.Count, _active); });
-                ResetTransitionTimer(Children[_active].Interval);
-            }
-            catch (Exception e)
-            {
-                // When navigating to a different page, the carousel Children are removed from the DOM, causing an exception this can be ignored.
-                // The timer can tick just as this happens. This is why we need to catch the exception.
-            }
+            await InvokeAsync(() => { IndicatorsRef?.Refresh(Children.Count, _active); });
+            ResetTransitionTimer(Children[_active].Interval);
         }
 
         /// <summary>
@@ -168,34 +160,25 @@ namespace BlazorStrap.Shared.Components.Common
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0045:Convert to conditional expression", Justification = "<Pending>")]
         public async Task NextAsync()
         {
-            try
-            {
-                if (ClickLocked) return;
-                ClickLocked = true;
-                _active++;
-                if (_active > Children.Count - 1)
-                    _active = 0;
+            if (ClickLocked) return;
+            ClickLocked = true;
+            _active++;
+            if (_active > Children.Count - 1)
+                _active = 0;
 
-                if (_active == 0)
-                    _last = Children.Count - 1;
+            if (_active == 0)
+                _last = Children.Count - 1;
 
-                else
-                    _last = _active - 1;
-                await Children[_last].InternalHide();
-                await Children[_active].InternalShow();
+            else
+                _last = _active - 1;
+            await Children[_last].InternalHide();
+            await Children[_active].InternalShow();
 
-                await DoAnimations(false);
+            await DoAnimations(false);
 
 
-                await InvokeAsync(() => { IndicatorsRef?.Refresh(Children.Count, _active); });
-                if (Children.Count > _active)
-                    ResetTransitionTimer(Children[_active].Interval);
-            }
-            catch (Exception e)
-            {
-              // When navigating to a different page, the carousel Children are removed from the DOM, causing an exception this can be ignored.
-              // The timer can tick just as this happens. This is why we need to catch the exception.
-            }
+            await InvokeAsync(() => { IndicatorsRef?.Refresh(Children.Count, _active); });
+            ResetTransitionTimer(Children[_active].Interval);
         }
 
         protected abstract Task DoAnimations(bool back);

@@ -104,14 +104,14 @@ namespace BlazorStrap.Service
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
         /// <exception cref="NullReferenceException"></exception>
-        public async ValueTask<InteropSyncResult?> ShowDropdownAsync(ElementReference elementReference, bool isPopper, string targetId, Placement placement, int offsetX, int offsetY, CancellationToken? cancellationToken = null, object? options = null)
+        public async ValueTask<InteropSyncResult?> ShowDropdownAsync(ElementReference elementReference, bool isPopper, string targetId, Placement placement, CancellationToken? cancellationToken = null, object? options = null)
         {
             var placementString = TranslatePlacementForPopperJs(placement);
             var module = await GetModuleAsync();
             return module is not null
                 ? options is not null 
-                    ? await module.InvokeAsync<InteropSyncResult?>("showDropdown", cancellationToken ?? CancellationToken.None, elementReference, isPopper, targetId, placementString, _objectReference, offsetX, offsetY, options) 
-                    : await module.InvokeAsync<InteropSyncResult?>("showDropdown", cancellationToken ?? CancellationToken.None, elementReference, isPopper, targetId, placementString, _objectReference, offsetX, offsetY)
+                    ? await module.InvokeAsync<InteropSyncResult?>("showDropdown", cancellationToken ?? CancellationToken.None, elementReference, isPopper, targetId, placementString, _objectReference, options) 
+                    : await module.InvokeAsync<InteropSyncResult?>("showDropdown", cancellationToken ?? CancellationToken.None, elementReference, isPopper, targetId, placementString, _objectReference)
                 : null;
         }
 
@@ -290,6 +290,7 @@ namespace BlazorStrap.Service
             if (elementReference is null || module is null) return;
                 await module.InvokeVoidAsync("toastTimer", cancellationToken ?? CancellationToken.None, elementReference, time, timeRemaining, rendered);
         }
+        //TODO: Direct Points from old JS
         /// <summary>
         /// Triggers Carousel to animate
         /// </summary>
@@ -302,9 +303,12 @@ namespace BlazorStrap.Service
         public async ValueTask<bool> AnimateCarouselAsync(string id, ElementReference? showElementReference, ElementReference? hideElementReference, bool back, bool v4, CancellationToken? cancellationToken = null)
         {
             var module = await GetModuleAsync();
-            //If anything is null just return true. Animation will not trigger but the slide will still change.
-            if(module is null || showElementReference is null || hideElementReference is null)
-                return true;
+            if (module is null)
+                throw new NullReferenceException("Unable to load module.");
+            if (showElementReference == null)
+                throw new ArgumentNullException(nameof(showElementReference));
+            if (hideElementReference == null)
+                throw new ArgumentNullException(nameof(hideElementReference));
 
             return await module.InvokeAsync<bool>("animateCarousel", cancellationToken ?? CancellationToken.None, id, showElementReference, hideElementReference, back, v4, _objectReference);
         }
@@ -318,8 +322,7 @@ namespace BlazorStrap.Service
         /// <exception cref="NullReferenceException"></exception>
         public async ValueTask PreloadModuleAsync(CancellationToken? cancellationToken = null)
         {
-            //This might return null if this method is called be JS interop is ready. Since we are only preloading here we can ignore this. 
-            _ = await GetModuleAsync();
+            _ = await GetModuleAsync() ?? throw new NullReferenceException("Unable to load module.");
         }
 
         /// <summary>
@@ -501,12 +504,8 @@ namespace BlazorStrap.Service
                 Module = await JsRuntime.InvokeAsync<IJSObjectReference>("import", "./_content/BlazorStrap/blazorstrapinterop.js");
                 return Module;
             }
-            catch(Exception e)
+            catch
             {
-                //Console.WriteLine("BlazorStrapInterop Module Load Failed" + e.Message);
-                //Console.WriteLine(e.StackTrace);
-                //Console.WriteLine(e.InnerException?.Message);
-                //Console.WriteLine(e.InnerException?.StackTrace);
                 return null;
             }
         }

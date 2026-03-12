@@ -13,27 +13,12 @@ else
 {
     <nav style="--bs-breadcrumb-divider: @Divider;" aria-label="breadcrumb">
         <ol class="@ClassBuilder" @attributes="Attributes">
-            @if (Tree.Count > MaxItems)
+            @foreach(var item in Tree)
             {
-                if (NavigationManager?.Uri == Tree.First().Key)
+                if (NavigationManager?.Uri == item.Key )
                 {
-                    <li class="breadcrumb-item active">
-                        @Tree.First().Value
-                    </li>
-                }
-                else
-                {
-                    <li class="breadcrumb-item">
-                        <a href="@Tree.First().Key">...</a>
-                    </li>
-                }
-            }
-            @foreach (var item in Tree.Skip(Skip))
-            {
-                if (NavigationManager?.Uri == item.Key)
-                {
-                    <li class="breadcrumb-item active">
-                        @item.Value
+                    <li class="breadcrumb-item active" >
+                    @item.Value
                     </li>
                 }
                 else

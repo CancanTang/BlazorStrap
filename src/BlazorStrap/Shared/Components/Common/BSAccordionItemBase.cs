@@ -8,8 +8,11 @@ namespace BlazorStrap.Shared.Components.Common
 {
     public abstract class BSAccordionItemBase : BlazorStrapToggleBase<BSAccordionItemBase>, IDisposable
     {
-        public override bool Shown { get; protected set; }
-     
+        public override bool Shown
+        {
+            get => _shown;
+            protected set => _shown = value;
+        }
 
         private bool _shown;
 
@@ -59,20 +62,6 @@ namespace BlazorStrap.Shared.Components.Common
         public ElementReference? MyRef { get; set; }
 
         /// <summary>
-        /// Header class to be applied to the accordion item header.
-        /// </summary>
-        [Parameter]
-        public string? HeaderClass { get; set; }
-        
-        /// <summary>
-        /// Content class to be applied to the accordion item content.
-        /// </summary>
-        [Parameter]
-        public string? ContentClass { get; set; } 
-        
-        protected abstract string? HeaderClassBuilder { get; }
-        protected abstract string? ContentClassBuilder { get; }
-        /// <summary>
         /// Returns whether or not the accordion item is shown.
         /// </summary>
         /// <remarks>Can be accessed using @ref</remarks>
@@ -89,18 +78,12 @@ namespace BlazorStrap.Shared.Components.Common
                 if (Parent.Children.Count == 0)
                 {
                     if (DefaultShown is null)
-                    {
                         _shown = true;
-                        Shown = true;
-                    }
                 }
                 else
                 {
                     if (DefaultShown is not null)
-                    {
                         _shown = DefaultShown.Value;
-                        Shown = DefaultShown.Value;
-                    }
                 }
                 Parent.AddChild(this);
             }
@@ -110,8 +93,7 @@ namespace BlazorStrap.Shared.Components.Common
         public override async Task ShowAsync()
         {
             if (_shown) return;
-            if(OnShow.HasDelegate)
-                await OnShow.InvokeAsync(this);
+            await OnShow.InvokeAsync(this);
             //Kick off to event que
             var taskSource = new TaskCompletionSource<bool>();
             var func = async () =>
@@ -134,9 +116,7 @@ namespace BlazorStrap.Shared.Components.Common
                 CanRefresh = true;
                 await InvokeAsync(StateHasChanged);
                 taskSource.SetResult(true);
-                if(OnShown.HasDelegate)
-                    await OnShown.InvokeAsync(this);
-                Shown = true;
+                await OnShown.InvokeAsync(this);
             };
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
 
@@ -173,7 +153,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 taskSource.SetResult(true);
                 await OnHidden.InvokeAsync(this);
-                Shown = false;
             };
 
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
@@ -228,11 +207,7 @@ namespace BlazorStrap.Shared.Components.Common
                 if (data is InteropSyncResult syncResult)
                 {
                     if (!syncResult.ClassList.Contains("open"))
-                    {
                         _shown = false;
-                        Shown = false;
-                    }
-
                     Sync(syncResult);
                     if(Parent is not null)
                         Parent.UpdateChild(this);

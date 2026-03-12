@@ -12,6 +12,5 @@ namespace BlazorStrap.V5
                 .AddClass(LayoutClass, !string.IsNullOrEmpty(LayoutClass))
                 .AddClass(Class, !string.IsNullOrEmpty(Class))
                 .Build().ToNullString();
-        
     }
 }

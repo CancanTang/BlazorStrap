@@ -64,10 +64,6 @@ namespace BlazorStrap.Shared.Components.Common
         [Parameter] public bool IsStatic { get; set; }
 
         /// <summary>
-        /// Adds extra classes to outer div when using <see cref="IsDiv"/>.
-        /// </summary>
-        [Parameter] public string? IsDivClass { get; set; }
-        /// <summary>
         /// Dropdown offset.
         /// </summary>
         [Parameter] public string? Offset { get; set; }
@@ -104,7 +100,6 @@ namespace BlazorStrap.Shared.Components.Common
         [CascadingParameter] public BSInputGroupBase? InputGroup { get; set; }
         [CascadingParameter] public BSNavItemBase? NavItem { get; set; }
         [CascadingParameter] public BSDropdownBase? Parent { get; set; }
-        [CascadingParameter] public BSCollapseBase? Collapse { get; set; }
         public bool Active { get; private set; }
         internal int ChildCount { get; set; }
         public string DataRefId => (PopoverRef != null) ? PopoverRef.DataId : DataId;
@@ -121,28 +116,22 @@ namespace BlazorStrap.Shared.Components.Common
         /// <summary>
         /// Whether or not the dropdown is shown.
         /// </summary>
-        public override bool Shown { get; protected set; }
+        public override bool Shown
+        {
+            get => _shown;
+            protected set => _shown = value;
+        }
 
         private bool _shown;
         public override async Task ShowAsync()
         {
             if (_shown) return;
             await OnShow.InvokeAsync(this);
-            var isPopper = ((Group != null || InputGroup != null ) && PopoverRef != null && !IsStatic) || (IsDiv || Parent != null || IsNavPopper || Offset != null);
-            if(Collapse is not null)
-                if(isPopper && (Collapse.IsInNavbar && Collapse.Shown)) isPopper = false;
-
+            var isPopper = ((Group != null || InputGroup != null) && PopoverRef != null && !IsStatic) || (IsDiv || Parent != null || IsNavPopper);
             if(isPopper && Group != null && Placement == Placement.RightStart)
             {
                 Placement = Group.DropdownPlacement;
             }
-            
-            //TODO: This is a workaround not to break existing functionality. When BottomEnd ise used for placement in the group. Place in the line above in the next major release.
-            if(Group != null && Placement == Placement.RightStart && Group.DropdownPlacement == Placement.BottomEnd)
-            {
-                Placement = Group.DropdownPlacement;
-            }
-            
             var taskSource = new TaskCompletionSource<bool>();
 
             var func = async () =>
@@ -150,14 +139,7 @@ namespace BlazorStrap.Shared.Components.Common
                 _shown = true;
                 if (MyRef is not null)
                 {
-                    var offsetX = 0;
-                    var offsetY = 0;
-                    if (Offset is not null)
-                    {
-                        offsetX = Convert.ToInt16(Offset.Split(",")[1]);
-                        offsetY = Convert.ToInt16(Offset.Split(",")[0]);
-                    }
-                    var syncResult = await BlazorStrapService.JavaScriptInterop.ShowDropdownAsync(MyRef.Value, isPopper, Target, Placement, offsetX, offsetY,  options: PopperOptions);
+                    var syncResult = await BlazorStrapService.JavaScriptInterop.ShowDropdownAsync(MyRef.Value, isPopper, Target, Placement,options: PopperOptions);
                     if (syncResult is not null)
                         Sync(syncResult);
                 }
@@ -165,7 +147,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 taskSource.SetResult(true);
                 await OnShown.InvokeAsync(this);
-                Shown = true;
             };
 
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
@@ -200,7 +181,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 await OnHidden.InvokeAsync(this);
                 taskSource.SetResult(true);
-                Shown = false;
             };
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
 

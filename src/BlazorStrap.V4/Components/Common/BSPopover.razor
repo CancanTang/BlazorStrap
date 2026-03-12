@@ -17,19 +17,13 @@
             if (IsNavItemList)
             {
                 <ul class="@ClassBuilder" style="@Style" @attributes="Attributes" @ref="MyRef" data-popper-placement="@Placement.Name().ToDashSeperated()" data-blazorstrap="@DataId" data-bs-popper="blazorstrap">
-                    @if (Content != null)
-                    {
-                        @Content(this)
-                    }
+                    @Content
                 </ul>
             }
             else
             {
                 <div class="@ClassBuilder" style="@Style" @attributes="Attributes" @ref="MyRef" data-popper-placement="@Placement.Name().ToDashSeperated()" data-blazorstrap="@DataId" data-bs-popper="blazorstrap">
-                    @if (Content != null)
-                    {
-                        @Content(this)
-                    }
+                    @Content
                 </div>
             }
         }
@@ -45,10 +39,7 @@
                     </div>
                 }
                 <div class="popover-body">
-                    @if (Content != null)
-                    {
-                        @Content(this)
-                    }
+                    @Content
                 </div>
 
             </div>

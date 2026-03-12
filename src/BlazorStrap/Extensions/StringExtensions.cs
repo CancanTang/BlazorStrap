@@ -32,23 +32,6 @@ namespace BlazorStrap.Extensions
             }
             return sb.ToString();
         }
-        
-        public static string CamelToHumanReadable(this string value)
-        {
-            if (string.IsNullOrEmpty(value))
-                return string.Empty;
-            var sb = new StringBuilder();
-            foreach (var c in value)
-            {
-                if (char.IsUpper(c))
-                {
-                    sb.Append(' ');
-                }
-                sb.Append(c);
-            }
-            return sb.ToString();
-        }
-        
         public static string LeftRightToStartEnd(this string value)
         {
             if (value == "left")
@@ -73,8 +56,6 @@ namespace BlazorStrap.Extensions
 
         public static string? ToNullString(this string value)
         {
-            //If the value is a space, make it null
-            if (value == " ") value = "";
             return string.IsNullOrEmpty(value) ? null : value;
         }
         public static string RemoveClassDoubles(this string value)

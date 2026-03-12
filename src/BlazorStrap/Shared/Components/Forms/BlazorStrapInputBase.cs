@@ -83,8 +83,10 @@ namespace BlazorStrap.Shared.Components.Forms
                 CultureInfo @cultureInfo => BindConverter.FormatValue(@cultureInfo.Name),
                 DateTime @dateTimeValue => BindConverter.FormatValue(@dateTimeValue, _dateFormat, CultureInfo.InvariantCulture),
                 DateTimeOffset @dateTimeOffsetValue => BindConverter.FormatValue(@dateTimeOffsetValue, _dateFormat, CultureInfo.InvariantCulture),
+#if NET6_0_OR_GREATER
                 DateOnly dateOnlyValue => BindConverter.FormatValue(dateOnlyValue, _dateFormat, CultureInfo.InvariantCulture),
                 TimeOnly timeOnlyValue => BindConverter.FormatValue(timeOnlyValue, _dateFormat, CultureInfo.InvariantCulture),
+#endif
                 _ => base.FormatValueAsString(value),
             };
         }
@@ -106,7 +108,6 @@ namespace BlazorStrap.Shared.Components.Forms
         protected void OnChangeEvent(string? e)
         {
             CurrentValueAsString = e;
-
             if(OnValueChange.HasDelegate)
                 OnValueChange.InvokeAsync(Value);
 
@@ -121,13 +122,13 @@ namespace BlazorStrap.Shared.Components.Forms
                 OnFocus.InvokeAsync(e);
         }
 
-
+        
         protected override void OnInitialized()
         {
             _startValue = Value;
             if(BSForm != null)
             {
-                BSForm.OnResetEventHandler += BSForm_OnResetEventHandler;
+                BSForm.OnResetEventHandler += BSForm_OnResetEventHandler; 
             }
             if (EditContext is not null)
             {
@@ -154,7 +155,7 @@ namespace BlazorStrap.Shared.Components.Forms
 
         protected void OnInputEvent(string? e)
         {
-           // CurrentValueAsString = e;
+
             if (ValidateOnInput && EditContext != null)
                 RateLimitingExceptionForObject.Debounce(e, DebounceInterval,
                     (_) => { InvokeAsync(() => OnChangeEvent(e)); });
@@ -197,17 +198,13 @@ namespace BlazorStrap.Shared.Components.Forms
 
         #region Dispose
 
-        protected override void Dispose(bool disposing)
+        private void Dispose()
         {
             if(BSForm != null)
-            {
                 BSForm.OnResetEventHandler -= BSForm_OnResetEventHandler;
-            }
-
             if (EditContext is not null)
             {
                 EditContext.OnValidationStateChanged -= OnValidationStateChanged;
-                EditContext.OnValidationRequested -= EditContext_OnValidationRequested;
             }
         }
 

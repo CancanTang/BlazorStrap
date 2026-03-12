@@ -9,22 +9,18 @@ namespace BlazorStrap
         public Action? OnChange;
         public ConcurrentDictionary<Guid, Toasts> Children { get; } = new ConcurrentDictionary<Guid, Toasts>();
 
-        public void Add(string? header, string? content, BSColor color = BSColor.Primary, bool hasIcon = false, int closeAfter = 0)
+        public void Add(string? header, string? content)
         {
             AddChild(header, content, o =>
             {
-                o.Color = color;
-                o.HasIcon = hasIcon;
-                o.CloseAfter = closeAfter;
+                o.Color = BSColor.Primary;
             });
         }
-        public void Add(string? content, BSColor color = BSColor.Primary, bool hasIcon = false, int closeAfter = 0)
+        public void Add(string? content)
         {
             AddChild(null, content, o =>
             {
-                o.Color = color;
-                o.HasIcon = hasIcon;
-                o.CloseAfter = closeAfter;
+                o.Color = BSColor.Primary;
             });
         }
         public void Add(string? content, Action<Options>? options)

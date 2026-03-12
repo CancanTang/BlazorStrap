@@ -39,14 +39,6 @@ See [shared](layout/shared) for additional parameters
 
 {{sample=V5/Components/Modal/Modal1}}
 
-### Confirmation Model 
-
-:::{.bd-callout .bd-callout-warning}
-** Note: Added in 5.2.102-Preview3
-:::
-
-{{sample=V5/Components/Modal/Modal1b}}
-
 ### Static backdrop
 
 {{sample=V5/Components/Modal/Modal2}}
@@ -80,8 +72,8 @@ You can also scroll content in the modals body
 
 {{sample=V5/Components/Modal/Modal9}}
 
-### HtmlAlwaysRendered true
-By default content html for componets is not rendered when the element isn't shown. If you want to show the html when not shown set HtmlAlwaysRendered to true. This will cause the content html of component to be rendered when shown and hidden.
+### HtmlAlwaysRendered false
+By default content html for componets is always rendered to limit the rendering required when showing. If you want to hide the html when not shown set HtmlAlwaysRendered to false. This will cause the content html of component to be rendered when shown and removed when hidden. This may cause a slight delay when showing.
 
 {{sample=V5/Components/Modal/Modal10}}
 

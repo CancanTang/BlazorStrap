@@ -85,7 +85,12 @@ namespace BlazorStrap.Shared.Components
             }
             else if(!firstRender && _secondRender)
             {
-                TaskCompletionSource.TrySetResult(true);
+                try
+                {
+                    TaskCompletionSource.SetResult(true);
+                }
+                catch { }
+                //Stops hotreload from crying
             }
             if (_locationChanged && _secondRender)
             {

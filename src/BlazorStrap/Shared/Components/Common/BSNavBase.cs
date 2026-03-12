@@ -64,16 +64,15 @@ namespace BlazorStrap.Shared.Components.Common
             if (TabWrapper != null) TabWrapper.Nav = this;
         }
 
-        public bool SetFirstChild(BSNavItemBase sender, bool overrideActive = false)
+        public bool SetFirstChild(BSNavItemBase sender)
         {
-            if (ActiveChild != null && !overrideActive) return false;
-
-            if (ActiveChild is not null && ActiveChild != sender)
-                ActiveChild.Deactivate();
-            
+            if (ActiveChild != null) return false;
             ActiveChild = sender;
             
             ChildHandler?.Invoke(sender);
+            
+            if (OnTabChange.HasDelegate)
+                _ = Task.Run(() => OnTabChange.InvokeAsync(ActiveChild.TabContent));
             return true;
         }
 
@@ -87,7 +86,7 @@ namespace BlazorStrap.Shared.Components.Common
 
             ChildHandler?.Invoke(sender);
             if (OnTabChange.HasDelegate)
-                OnTabChange.InvokeAsync(ActiveChild.TabContent);
+                _ = Task.Run(() => OnTabChange.InvokeAsync(ActiveChild.TabContent));
         }
 
         public event Action<BSNavItemBase>? ChildHandler;

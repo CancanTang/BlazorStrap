@@ -12,14 +12,18 @@ namespace BlazorStrap.Shared.Components.Common
     {
         private Func<Task>? _callback;
         private DotNetObjectReference<BSPopoverBase>? _objectRef;
-        public override bool Shown { get; protected set; }
+        public override bool Shown
+        {
+            get => _shown;
+            protected set => _shown = value;
+        }
         private bool _shown;
         private ConcurrentQueue<EventQue> _eventQue = new();
         /// <summary>
         /// Popover content.
         /// </summary>
         [Parameter]
-        public RenderFragment<BSPopoverBase>? Content { get; set; }
+        public RenderFragment? Content { get; set; }
 
         private bool _called;
 
@@ -73,6 +77,10 @@ namespace BlazorStrap.Shared.Components.Common
         [Parameter] public bool NoClickEvent { get; set; }
 
         /// <summary>
+        /// Setting this to false will hide the content of the popover when it is hidden.
+        /// </summary>
+        [Parameter] public bool ContentAlwaysRendered { get; set; } = true;
+        /// <summary>
         /// Sets additional popper.js options.
         /// </summary>
         [Parameter] public object? PopperOptions { get; set; } = null;
@@ -88,23 +96,15 @@ namespace BlazorStrap.Shared.Components.Common
         [Parameter]
         public string Style { get; set; } = string.Empty;
 
-        private bool _showAsConfirmation { get; set; }
-        private TaskCompletionSource<bool> ConfirmationdTask;
-        protected bool ShouldRenderContent { get; set; } = false;
+        protected bool ShouldRenderContent { get; set; } = true;
         private bool _secondRender;
         protected override void OnInitialized()
         {
             BlazorStrapService.OnEvent += OnEventAsync;
+            ShouldRenderContent = ContentAlwaysRendered;
         }
-
         /// <inheritdoc/>
-        public override Task HideAsync()
-        {
-            return HideAsync(false);
-        }
-
-        /// <inheritdoc/>
-        public override async Task HideAsync(bool confirmationValue = false)
+        public override async Task HideAsync()
         {
             if (!_shown) return;
             await OnHide.InvokeAsync(this);
@@ -128,9 +128,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 await OnHidden.InvokeAsync(this);
                 taskSource.SetResult(true);
-                if (_showAsConfirmation)
-                    ConfirmationdTask.SetResult(confirmationValue);
-                Shown = false;
             };
 
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
@@ -142,18 +139,6 @@ namespace BlazorStrap.Shared.Components.Common
             await taskSource.Task;
         }
 
-        /// <inheritdoc/>
-        public override async Task<bool> ShowAsync(bool showAsConfirmation)
-        {
-            ConfirmationdTask = new TaskCompletionSource<bool>();
-            _showAsConfirmation = showAsConfirmation;
-
-            await ShowAsync();
-            if (_showAsConfirmation)
-                return await ConfirmationdTask.Task;
-
-            return false;
-        }
 
         /// <inheritdoc/>
         public override async Task ShowAsync()
@@ -188,7 +173,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 taskSource.SetResult(true);
                 await OnShown.InvokeAsync(this);
-                Shown = true;
             };
 
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
@@ -211,23 +195,16 @@ namespace BlazorStrap.Shared.Components.Common
         /// <exception cref="NullReferenceException">When <paramref name="target"/> or <paramref name="content"/> is null</exception>
         public async Task ShowAsync(string? target, string? content, Placement placement, string? header = null)
         {
-            if (target == null || (content == null && Content == null))
+
+            if (target == null || content == null)
             {
                 throw new NullReferenceException("Target and Content cannot be null");
             }
             Placement = placement;
             Target = target;
-            //add content as markupstring and invoke this
-            if (content != null)
-            {
-                Content = data => builder =>
-                {
-                    builder.AddMarkupContent(0, content);
-                };
-            }
+            Content = CreateFragment(content);
             if (header != null)
-                Header = builder => builder.AddContent(0, header);
-
+                Header = CreateFragment(header);
 
             //Hides the old pop up. Placed here allows sizing to work properly don't move
             if (Shown)
@@ -235,28 +212,6 @@ namespace BlazorStrap.Shared.Components.Common
             else
                 await InvokeAsync(StateHasChanged);
             await ShowAsync();
-        }
-
-        /// <summary>
-        /// Method used to dynamically create and show popover element.
-        /// </summary>
-        /// <param name="target">Data-Blazorstrap attribute value to target.</param>
-        /// <param name="content">Popover content.</param>
-        /// <param name="placement">Popover placement. See <see cref="Placement"/></param>
-        /// <param name="header">Header content</param>
-        /// <returns>Completed task when popover is shown.</returns>
-        /// <exception cref="NullReferenceException">When <paramref name="target"/> or <paramref name="content"/> is null</exception>
-        public async Task<bool> ShowAsync(bool showAsConfirmation, string? target, string? content, Placement placement, string? header = null)
-        {
-            ConfirmationdTask = new TaskCompletionSource<bool>();
-            _showAsConfirmation = showAsConfirmation;
-
-            await ShowAsync(target, content, placement, header);
-            if (_showAsConfirmation)
-                return await ConfirmationdTask.Task;
-
-            return false;
-            
         }
 
         /// <inheritdoc/>
@@ -319,7 +274,7 @@ namespace BlazorStrap.Shared.Components.Common
             {
                 await HideAsync();
             }
-            else if (sender == "javascript" && target == Target && type == EventType.Click)
+            else if(sender == "javascript" && target == Target && type == EventType.Click)
             {
                 await ToggleAsync();
             }
@@ -399,6 +354,7 @@ namespace BlazorStrap.Shared.Components.Common
             catch { }
             GC.SuppressFinalize(this);
         }
+        private RenderFragment CreateFragment(string value) => (builder) => builder.AddMarkupContent(0, value);
         #endregion
     }
 }

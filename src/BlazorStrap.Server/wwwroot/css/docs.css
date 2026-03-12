@@ -23,10 +23,6 @@ text#svg-text  {
     }
 }
 
-.nav-link.active
-{
-    text-decoration: underline;
-}
 .grid {
     display: grid;
     grid-template-rows: repeat(var(--bs-rows, 1), 1fr);
@@ -819,7 +815,7 @@ text#svg-text  {
 }
 
 .bd-content > ul li, .bd-content > ol li {
-    margin-bottom: 0;
+    margin-bottom: .25rem
 }
 
     .bd-content > ul li > p ~ ul, .bd-content > ol li > p ~ ul {
@@ -1187,10 +1183,7 @@ text#svg-text  {
     padding: 1rem;
     margin: 1rem -.75rem 0;
     border: solid #dee2e6;
-    border-width: 1px 0 0;
-    border-top: 0;
-    border-top-left-radius: 0 !important;
-    border-top-right-radius: 0 !important;
+    border-width: 1px 0 0
 }
 
     .bd-example::after {

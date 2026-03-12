@@ -9,8 +9,11 @@ namespace BlazorStrap.Shared.Components.Common
 {
     public abstract class BSCollapseBase : BlazorStrapToggleBase<BSCollapseBase>, IAsyncDisposable
     {
-        public override bool Shown { get; protected set; }
-      
+        public override bool Shown
+        {
+            get => _shown;
+            protected set => _shown = value;
+        }
 
         private bool _shown;
         private ConcurrentQueue<EventQue> _eventQue = new();
@@ -38,15 +41,7 @@ namespace BlazorStrap.Shared.Components.Common
         public bool DefaultShown
         {
             get => _defaultShown;
-            set
-            {
-                _defaultShown = value;
-                if (!_hasRendered)
-                {
-                    Shown = value;
-                    _shown = value;
-                }
-            }
+            set { _defaultShown = value; if (!_hasRendered) Shown = value; }
         }
 
         /// <summary>
@@ -66,7 +61,7 @@ namespace BlazorStrap.Shared.Components.Common
 
         [Parameter] public bool IsHorizontal { get; set; }
         [Parameter] public string Style { get; set; } = string.Empty;
-        
+
         private bool _defaultShown;
 
         //Prevents the default state from overriding current state
@@ -103,7 +98,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 taskSource.SetResult(true);
                 await OnShown.InvokeAsync(this);
-                Shown = true;
             };
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func});
 
@@ -138,7 +132,6 @@ namespace BlazorStrap.Shared.Components.Common
                 await InvokeAsync(StateHasChanged);
                 taskSource.SetResult(true);
                 await OnHidden.InvokeAsync(this);
-                Shown = false;
             };
 
             _eventQue.Enqueue(new EventQue { TaskSource = taskSource, Func = func });
